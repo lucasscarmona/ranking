@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ranking dos amigos</title>
+<script>
+/* ===== CONFIGURAÇÃO: troque os dois valores abaixo pelos do seu projeto =====
+   Supabase > Project Settings > API (ou Data API / API Keys):
+   - SUPABASE_URL: a "Project URL", ex.: https://abcdefgh.supabase.co
+   - SUPABASE_KEY: a "Publishable key" (sb_publishable_...) ou a antiga "anon key".
+   NUNCA use a secret key / service_role aqui: este arquivo é público. */
+const CONFIG = {
+  SUPABASE_URL: 'https://vdxzibbwuwuovknbovnh.supabase.com',
+  SUPABASE_KEY: 'sb_publishable_v_8MVjDKCemjyNBh3n4ZgA_OP3ZUhXU'
+};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121110);--ink:light-dark(#17130f,#f4efe8);--mute:light-dark(#655c53,#a99f94);
+--line:light-dark(#e6dfd7,#2e2a27);--panel:light-dark(#f5f1ec,#1d1b19);--red:light-dark(#e3401f,#c9361a);
+--gold:#ffc23d;--silver:#cfd4dc;--bronze:#dd9358;--focus:light-dark(#17130f,#ffc23d);--err:light-dark(#b3261e,#ff8a80);--wa:#1f8f4e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:820px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(22px,3.2vw,28px);font-weight:800}
+h3{font-size:17px;font-weight:700}
+a{color:inherit}
+.top{background:var(--red);color:#fff;padding-bottom:clamp(24px,3vw,40px)}
+.top a{text-decoration:none}
+.kicker{margin:0 0 6px;font-weight:600;opacity:.9}
+.top h1{font-size:clamp(32px,6.4vw,52px);font-weight:900;letter-spacing:-.01em;overflow-wrap:anywhere}
+.meta{margin:10px 0 0;opacity:.95}
+.sub,.hint{color:var(--mute);margin:6px 0 0}
+.hint{font-size:14px}
+.note{padding:28px;border-radius:16px;background:var(--panel)}
+.note strong{display:block;font-size:20px;margin-bottom:4px}
+.note p{margin:0;color:var(--mute)}
+.note code{font-size:14px;background:var(--bg);padding:2px 6px;border-radius:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.38}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.ghost:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.wa{background:var(--wa);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.pool{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 0 12px;margin:14px 0 4px;border-bottom:2px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-weight:700;font-size:16px}
+.chip:hover{background:var(--ink);color:var(--bg)}
+.slots,.mini,.table,.mine{list-style:none;margin:0;padding:0}
+.slots{display:grid;gap:8px;margin-top:14px}
+.slot{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:6px 6px 6px 0;border-radius:14px;background:var(--panel)}
+.slot.empty{background:transparent;box-shadow:inset 0 0 0 2px var(--line);color:var(--mute)}
+.slot.next{box-shadow:inset 0 0 0 2px var(--red)}
+.n{display:grid;place-items:center;font-weight:900;font-size:22px;font-variant-numeric:tabular-nums}
+.n b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
+.m1 .n b{background:var(--gold);color:#17130f}.m2 .n b{background:var(--silver);color:#17130f}.m3 .n b{background:var(--bronze);color:#17130f}
+.slot .nm{font-weight:700;font-size:18px;overflow-wrap:anywhere}
+.ph{font-size:15px}
+.acts{display:flex;gap:4px}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:transparent;font-size:20px;font-weight:700}
+.ib:hover:not(:disabled){background:var(--line)}
+.err{color:var(--err);font-weight:600;margin:12px 0 0}
+.ok{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius:999px;background:var(--gold);color:#17130f;font-weight:800;font-size:14px}
+.done{padding:clamp(20px,3vw,32px);border-radius:18px;background:var(--panel)}
+.mini{display:grid;gap:6px;margin:18px 0 4px}
+.mini li{display:flex;gap:12px;font-size:18px;font-weight:600}
+.mini b{width:2.4em;font-variant-numeric:tabular-nums}
+.podium{display:grid;align-items:end;gap:10px;height:clamp(240px,40vw,320px);margin:22px 0 26px}
+.step{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:16px 16px 4px 4px;color:#17130f;text-align:center;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08)}
+.step .pl{font-weight:900;font-size:clamp(34px,7vw,56px);line-height:1}
+.step .nm{font-weight:800;font-size:clamp(15px,3vw,21px);line-height:1.15;overflow-wrap:anywhere}
+.step .pts{font-size:14px;font-weight:600;white-space:nowrap}
+.p1{background:var(--gold)}.p2{background:var(--silver)}.p3{background:var(--bronze)}
+.table{display:grid;gap:4px}
+.trow{display:grid;grid-template-columns:64px minmax(0,1fr) 4.6em;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.pos{font-weight:900;font-size:24px;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
+.pos small{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-top:4px}
+.who .nm{font-weight:700;font-size:18px;overflow-wrap:anywhere}
+.bar{display:block;height:8px;border-radius:4px;background:var(--line);margin:6px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:4px}
+.det{font-size:14px;color:var(--mute)}
+.pt{font-weight:900;font-size:22px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pt small{font-size:13px;font-weight:600;color:var(--mute);margin-left:3px}
+.own{background:var(--panel);border-top:2px solid var(--line)}
+.stat{display:flex;align-items:baseline;gap:10px;margin-top:18px}
+.stat .big{font-weight:900;font-size:48px;line-height:1;font-variant-numeric:tabular-nums}
+.peek{margin-top:18px;padding:16px;border-radius:14px;background:var(--bg)}
+.peek ol{margin:8px 0 0;padding-left:1.6em}
+.warn{margin-top:14px;padding:12px 14px;border-radius:12px;background:light-dark(#fff3d6,#3a2f12);font-size:15px}
+form{display:grid;gap:6px;max-width:560px}
+label{font-weight:700;margin-top:12px}
+label span{font-weight:400;color:var(--mute)}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+input:focus,textarea:focus{border-color:var(--ink);outline:none}
+textarea{resize:vertical;min-height:190px;line-height:1.5}
+.links{display:grid;gap:18px;margin-top:20px}
+.lk{padding:18px;border-radius:16px;background:var(--panel)}
+.own .lk{background:var(--bg)}
+.lk h3 span{font-weight:400;color:var(--mute)}
+.lk .copy{display:flex;gap:8px;margin-top:10px}
+.lk input{font-size:15px;padding:10px 12px;min-height:48px}
+.lk .copy .btn{min-height:48px;padding:0 18px;flex:none}
+.mine{display:grid;gap:8px;margin-top:12px}
+.mine a{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:12px;background:var(--panel);text-decoration:none;font-weight:700}
+.mine a span{color:var(--mute);font-weight:500;white-space:nowrap}
+.foot{border-top:2px solid var(--line)}
+.foot p{max-width:68ch;margin:12px 0 0}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ex span{padding:6px 12px;border-radius:999px;background:var(--panel);font-weight:600;white-space:nowrap}
+@media(max-width:600px){.slot{grid-template-columns:52px minmax(0,1fr) auto}.trow{grid-template-columns:52px minmax(0,1fr) 4.2em}.n b{width:38px;height:38px}.ib{width:40px}.step{padding:10px 4px}.lk .copy{flex-wrap:wrap}.lk .copy .btn{flex:1}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <p class="kicker"><a href="./">Ranking anônimo</a></p>
+    <h1 id="ttl">Ranking dos amigos</h1>
+    <p class="meta" id="meta">Carregando…</p>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap" id="app" aria-live="polite"><p class="note">Carregando…</p></div>
+</main>
+<section class="band own" id="own" hidden>
+  <div class="wrap" id="ownBody"></div>
+</section>
+<footer class="band foot">
+  <div class="wrap">
+    <h2>Como o ranking final é calculado</h2>
+    <p>Cada posição vale pontos. Com N nomes na lista, o 1º lugar de um voto vale N pontos, o 2º vale N − 1, e assim por diante até 1 ponto para o último. Os pontos de todos os votos são somados e a lista final sai em ordem de pontos (é a chamada contagem de Borda).</p>
+    <div class="ex"><span>3 nomes:</span><span>1º = 3 pts</span><span>2º = 2 pts</span><span>3º = 1 pt</span></div>
+    <p>Empate em pontos: fica na frente quem recebeu mais 1º lugares, depois mais 2º lugares, e assim por diante. Se ainda empatar, os dois dividem a posição.</p>
+    <p>O voto é anônimo: o banco guarda só o ranking, sem nome e sem horário, e ninguém (nem quem organizou) vê quem votou em quê. Cada aparelho vota uma vez e pode trocar o voto enquanto a votação estiver aberta.</p>
+  </div>
+</footer>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => Number.isFinite(+v) ? +v : 0;
+const fmt = x => x == null ? '–' : Number(x).toLocaleString('pt-BR', {maximumFractionDigits: 1});
+const plural = (k, a, b) => `${k} ${k === 1 ? a : b}`;
+const app = $('#app'), own = $('#own'), ownBody = $('#ownBody');
+const BASE = location.origin + location.pathname;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// ---------- armazenamento local (com plano B se o navegador bloquear) ----------
+const mem = {};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] ?? null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+};
+const getJSON = (k, d) => { try { return JSON.parse(store.get(k)) ?? d; } catch (e) { return d; } };
+const rid = () => { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); };
+
+// ---------- API (funções do setup.sql via PostgREST) ----------
+const configured = !/SEU-PROJETO|COLE_AQUI/.test(CONFIG.SUPABASE_URL + CONFIG.SUPABASE_KEY);
+async function rpc(fn, args) {
+  let r;
+  try {
+    r = await fetch(CONFIG.SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: {'apikey': CONFIG.SUPABASE_KEY, 'Content-Type': 'application/json'},
+      body: JSON.stringify(args)
+    });
+  } catch (e) { throw new Error('Sem conexão com o banco. Confira sua internet e tente de novo.'); }
+  const txt = await r.text();
+  let body = null;
+  try { body = txt ? JSON.parse(txt) : null; } catch (e) {}
+  if (r.ok) return body;
+  const code = body && body.code;
+  if (code === 'P0001' && body.message) throw new Error(body.message);
+  if (code === 'PGRST202') throw new Error('As funções não existem no banco. Rode o setup.sql no SQL Editor do Supabase.');
+  if (code === '42501') throw new Error('Sem permissão nas funções do banco. Rode o setup.sql de novo.');
+  if (r.status === 401 || r.status === 403) throw new Error('O Supabase recusou a chave. Confira a SUPABASE_KEY no topo do index.html.');
+  throw new Error(`O banco não respondeu direito (erro ${r.status}). Se o projeto do Supabase estiver pausado, reative no painel.`);
+}
+
+// ---------- contagem de Borda a partir da apuração {nome,pos,qtd} ----------
+function standings(nomes, apur) {
+  const n = nomes.length, t = new Map(nomes.map(x => [x, {name: x, pts: 0, pos: Array(n).fill(0), sum: 0, cnt: 0}]));
+  for (const a of Array.isArray(apur) ? apur : []) {
+    const r = t.get(a && a.nome), p = num(a && a.pos), q = num(a && a.qtd);
+    if (!r || p < 1 || p > n || q <= 0) continue;
+    r.pts += q * (n + 1 - p); r.pos[p - 1] += q; r.sum += q * p; r.cnt += q;
+  }
+  const cmp = (a, b) => { if (b.pts !== a.pts) return b.pts - a.pts; for (let i = 0; i < n; i++) if (b.pos[i] !== a.pos[i]) return b.pos[i] - a.pos[i]; return 0; };
+  const list = [...t.values()].sort((a, b) => cmp(a, b) || a.name.localeCompare(b.name, 'pt-BR'));
+  let place = 0;
+  list.forEach((x, i) => { if (i === 0 || cmp(list[i - 1], x) !== 0) place = i + 1; x.place = place; });
+  return list.map(x => ({name: x.name, pts: x.pts, place: x.place, tie: list.filter(y => y.place === x.place).length > 1,
+    avg: x.cnt ? Math.round(x.sum / x.cnt * 10) / 10 : null, firsts: x.pos[0] || 0}));
+}
+
+// ---------- estado e rota ----------
+const params = new URLSearchParams(location.search);
+const pollId = UUID.test(params.get('v') || '') ? params.get('v').toLowerCase() : null;
+const hashOrg = (location.hash.match(/^#org=([0-9a-f]{64})$/i) || [])[1];
+if (pollId && hashOrg) { store.set('rk:org:' + pollId, hashOrg.toLowerCase()); history.replaceState(null, '', BASE + '?v=' + pollId); }
+const S = {poll: undefined, sig: '', err: '', ownErr: '', busy: false, order: [], changing: false, peek: false,
+  token: pollId ? store.get('rk:org:' + pollId) : null, myVote: pollId ? getJSON('rk:voto:' + pollId, null) : null, created: null, draft: {t: '', n: ''}};
+if (S.myVote && !(Array.isArray(S.myVote) && S.myVote.every(x => typeof x === 'string'))) S.myVote = null;
+const linkVoto = id => BASE + '?v=' + id;
+const linkOrg = (id, tok) => BASE + '?v=' + id + '#org=' + tok;
+const waLink = (titulo, id) => 'https://wa.me/?text=' + encodeURIComponent(`Vota aí no ranking "${titulo}". É anônimo: ${linkVoto(id)}`);
+const note = (a, b) => `<div class="note"><strong>${esc(a)}</strong><p>${b}</p></div>`;
+
+// ---------- telas ----------
+function homeView() {
+  const mine = getJSON('rk:minhas', []).filter(x => x && UUID.test(x.id || ''));
+  return `<h2>Crie uma votação</h2><p class="sub">Coloque os nomes, mande o link no grupo e veja o ranking final quando encerrar.</p>
+    <form id="fNew" style="margin-top:8px">
+      <label for="fTitle">Nome da votação</label>
+      <input id="fTitle" maxlength="80" placeholder="Ex.: Quem é o mais gente boa do grupo" autocomplete="off" value="${esc(S.draft.t)}">
+      <label for="fNames">Quem entra no ranking <span>(um nome por linha)</span></label>
+      <textarea id="fNames" rows="8" placeholder="Lucas&#10;Kauan&#10;Gustavo">${esc(S.draft.n)}</textarea>
+      <div class="row"><button class="btn" type="submit" id="fGo"${S.busy ? ' disabled' : ''}>${S.busy ? 'Criando…' : 'Criar votação'}</button></div>
+      ${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ''}
+    </form>
+    ${mine.length ? `<h3 style="margin-top:36px">Votações que você criou neste aparelho</h3><ul class="mine">${mine.slice(0, 12).map(x =>
+      `<li><a href="${esc(linkVoto(x.id))}">${esc(x.titulo)}<span>${esc(x.quando || '')}</span></a></li>`).join('')}</ul>` : ''}`;
+}
+
+function linksBlock(id, titulo, tok) {
+  return `<div class="links">
+    <div class="lk"><h3>Link para votar <span>· mande no grupo</span></h3>
+      <div class="copy"><input readonly value="${esc(linkVoto(id))}" aria-label="Link para votar"><button class="btn" data-a="copy" data-k="voto">Copiar</button></div>
+      <div class="row" style="margin-top:10px"><a class="btn wa" href="${esc(waLink(titulo, id))}" target="_blank" rel="noopener">Mandar no WhatsApp</a></div></div>
+    ${tok ? `<div class="lk"><h3>Seu link de organizador <span>· não mande para ninguém</span></h3>
+      <p class="hint">Com ele você vê a parcial e encerra a votação, de qualquer aparelho. Guarde num lugar seguro.</p>
+      <div class="copy"><input readonly value="${esc(linkOrg(id, tok))}" aria-label="Link de organizador"><button class="btn ghost" data-a="copy" data-k="org">Copiar</button></div></div>` : ''}
+  </div>`;
+}
+
+function createdView() {
+  const c = S.created;
+  return `<p class="ok">Votação criada</p><h2>Agora é só mandar o link</h2>
+    <p class="sub">Cada pessoa abre o link, monta o ranking e envia. Ninguém precisa criar conta.</p>
+    ${linksBlock(c.id, c.titulo, c.token)}
+    <div class="row"><a class="btn" href="${esc(linkVoto(c.id))}">Abrir a votação</a></div>`;
+}
+
+function builderView(p) {
+  const names = p.nomes, n = names.length, placed = new Set(S.order), done = S.order.length === n;
+  const pool = names.map((nm, i) => ({nm, i})).filter(x => !placed.has(x.nm)).sort((a, b) => a.nm.localeCompare(b.nm, 'pt-BR'));
+  const slots = names.map((_, i) => {
+    const nm = S.order[i], cls = i < 3 ? ' m' + (i + 1) : '';
+    if (nm === undefined) return `<li class="slot empty${i === S.order.length ? ' next' : ''}${cls}"><span class="n"><b>${i + 1}º</b></span><span class="ph">${i === S.order.length ? 'Próximo nome que você tocar' : ''}</span></li>`;
+    return `<li class="slot${cls}"><span class="n"><b>${i + 1}º</b></span><span class="nm">${esc(nm)}</span><span class="acts">`
+      + `<button class="ib" data-a="up" data-i="${i}" aria-label="Subir ${esc(nm)}"${i === 0 ? ' disabled' : ''}>↑</button>`
+      + `<button class="ib" data-a="down" data-i="${i}" aria-label="Descer ${esc(nm)}"${i === S.order.length - 1 ? ' disabled' : ''}>↓</button>`
+      + `<button class="ib" data-a="rm" data-i="${i}" aria-label="Tirar ${esc(nm)} do ranking">×</button></span></li>`;
+  }).join('');
+  return `<h2>Monte seu ranking</h2><p class="sub">Toque nos nomes na ordem, do 1º ao último. Depois ajuste com as setas, se quiser.</p>
+    <div class="pool"><h3>${pool.length ? `Falta posicionar (${pool.length})` : 'Todo mundo posicionado'}</h3>
+      <div class="chips">${pool.map(x => `<button class="chip" data-a="add" data-i="${x.i}">${esc(x.nm)}</button>`).join('') || '<p class="sub">Confira a ordem e envie o voto.</p>'}</div></div>
+    <ol class="slots">${slots}</ol>
+    <div class="row">
+      <button class="btn" data-a="send"${done && !S.busy ? '' : ' disabled'}>${S.busy ? 'Enviando…' : S.myVote ? 'Atualizar meu voto' : 'Enviar voto anônimo'}</button>
+      ${S.order.length ? '<button class="btn ghost" data-a="clear">Recomeçar</button>' : ''}
+      ${S.changing ? '<button class="btn ghost" data-a="cancelChange">Cancelar</button>' : ''}
+    </div>${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ''}`;
+}
+
+function doneView() {
+  return `<div class="done"><p class="ok">Voto registrado</p><h2>Valeu! Seu ranking foi salvo sem o seu nome.</h2>
+    <ol class="mini">${S.myVote.map((x, i) => `<li><b>${i + 1}º</b><span>${esc(x)}</span></li>`).join('')}</ol>
+    <p class="sub">O ranking final aparece aqui quando a votação for encerrada. Pode deixar esta página aberta.</p>
+    <div class="row"><button class="btn ghost" data-a="change">Mudar meu voto</button></div>
+    ${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ''}</div>`;
+}
+
+function resultsView(p) {
+  const st = standings(p.nomes, p.apuracao);
+  if (!num(p.votos)) return note('Votação encerrada.', 'Ninguém votou.');
+  const max = Math.max(1, ...st.map(x => x.pts));
+  const top = st.slice(0, 3), ord = top.length === 3 ? [top[1], top[0], top[2]] : top.length === 2 ? [top[1], top[0]] : top;
+  const pod = ord.map(x => { const k = top.indexOf(x);
+    return `<div class="step p${Math.min(x.place, 3)}" style="height:${[100, 74, 54][k]}%"><span class="pl">${x.place}º</span><span class="nm">${esc(x.name)}</span><span class="pts">${x.pts} pts</span></div>`; }).join('');
+  const rows = st.map(x => `<li class="trow"><span class="pos">${x.place}º${x.tie ? '<small>empate</small>' : ''}</span>
+    <div class="who"><span class="nm">${esc(x.name)}</span><span class="bar"><i style="width:${(x.pts / max * 100).toFixed(1)}%"></i></span>
+    <span class="det">posição média ${fmt(x.avg)} · ${x.firsts}× em 1º</span></div><span class="pt">${x.pts}<small>pts</small></span></li>`).join('');
+  return `<h2>Ranking final</h2><p class="sub">${plural(num(p.votos), 'voto somado', 'votos somados')} pela contagem de Borda</p>
+    <div class="podium" style="grid-template-columns:repeat(${ord.length},minmax(0,1fr))">${pod}</div><ol class="table">${rows}</ol>`;
+}
+
+function pollView() {
+  const p = S.poll;
+  if (p === undefined) return S.err ? note('Não deu para carregar a votação.', esc(S.err)) : '<p class="note">Carregando a votação…</p>';
+  if (p === null) return note('Votação não encontrada.', 'Confira se o link está completo. <a href="./">Criar uma votação nova</a>');
+  if (!p.aberta) return resultsView(p);
+  if (S.myVote && !S.changing) return doneView();
+  return builderView(p);
+}
+
+function ownerView() {
+  const p = S.poll, n = num(p.votos), nNomes = p.nomes.length;
+  const peek = S.peek && n ? `<div class="peek"><h3>Parcial (só você vê)</h3><ol>${standings(p.nomes, p.apuracao).map(x => `<li>${esc(x.name)} · ${x.pts} pts</li>`).join('')}</ol></div>` : '';
+  return `<h2>Painel do organizador</h2>
+    <p class="hint">Só aparece para quem abriu o link de organizador. Os votos chegam sem o nome de quem votou.</p>
+    <div class="stat"><span class="big">${n}</span><span>${n === 1 ? 'voto recebido' : 'votos recebidos'}</span></div>
+    <p class="sub">${nNomes} nomes · votação ${p.aberta ? 'aberta' : 'encerrada'}</p>
+    ${n > nNomes ? `<p class="warn">Chegaram mais votos (${n}) do que nomes na lista (${nNomes}). Se só quem está na lista vota, alguém pode ter votado em mais de um aparelho.</p>` : ''}
+    <div class="row">${p.aberta
+      ? `<button class="btn" data-a="close"${n && !S.busy ? '' : ' disabled'}>Encerrar e mostrar resultado</button>${n ? `<button class="btn ghost" data-a="peek">${S.peek ? 'Esconder parcial' : 'Ver parcial'}</button>` : ''}`
+      : `<button class="btn" data-a="reopen"${S.busy ? ' disabled' : ''}>Reabrir votação</button>`}
+      <a class="btn ghost" href="./">Nova votação</a></div>
+    ${S.ownErr ? `<p class="err" role="alert">${esc(S.ownErr)}</p>` : ''}${peek}
+    ${linksBlock(p.id, p.titulo, S.token)}`;
+}
+
+function render() {
+  const p = S.poll;
+  let title = 'Ranking dos amigos', meta = 'Monte a lista, mande o link e veja o ranking final.';
+  if (!configured) {
+    app.innerHTML = note('Falta configurar o banco.', 'Abra o <code>index.html</code>, troque <code>SUPABASE_URL</code> e <code>SUPABASE_KEY</code> no topo do arquivo pelos dados do seu projeto Supabase e publique de novo.');
+    meta = 'Configuração pendente';
+  } else if (S.created) { app.innerHTML = createdView(); title = S.created.titulo; meta = 'Votação aberta · 0 votos'; }
+  else if (!pollId) app.innerHTML = homeView();
+  else {
+    app.innerHTML = pollView();
+    if (p) { title = p.titulo; meta = p.aberta ? `${p.nomes.length} nomes · votação aberta · ${plural(num(p.votos), 'voto', 'votos')} até agora` : `Votação encerrada · ${plural(num(p.votos), 'voto', 'votos')}`; }
+    else meta = p === null ? 'Link inválido' : 'Carregando…';
+  }
+  $('#ttl').textContent = title;
+  $('#meta').textContent = meta;
+  document.title = title === 'Ranking dos amigos' ? title : title + ' · Ranking';
+  const showOwn = !!(configured && pollId && p && p.admin);
+  own.hidden = !showOwn;
+  if (showOwn) ownBody.innerHTML = ownerView();
+}
+
+// ---------- ações ----------
+async function load() {
+  if (!pollId || !configured || S.busy) return;
+  try {
+    const p = await rpc('rk_ver', {p_id: pollId, p_token: S.token || null});
+    const clean = p && Array.isArray(p.nomes) ? {...p, titulo: String(p.titulo || 'Ranking'), nomes: p.nomes.filter(x => typeof x === 'string')} : null;
+    const sig = JSON.stringify(clean);
+    if (clean && S.myVote && !S.myVote.every(x => clean.nomes.includes(x))) S.myVote = null;
+    if (sig !== S.sig || S.poll === undefined) { S.sig = sig; S.poll = clean; render(); }
+  } catch (e) { if (S.poll === undefined) { S.err = e.message; render(); } }
+}
+
+async function createPoll(form) {
+  const titulo = form.querySelector('#fTitle').value;
+  S.draft = {t: titulo, n: form.querySelector('#fNames').value};
+  const nomes = S.draft.n.split('\n').map(x => x.trim()).filter(Boolean);
+  if (nomes.length < 2) { S.err = 'Coloque pelo menos 2 nomes, um por linha.'; return render(); }
+  S.busy = true; S.err = ''; render();
+  try {
+    const r = await rpc('rk_criar', {p_titulo: titulo, p_nomes: nomes});
+    if (!r || !UUID.test(r.id || '') || !/^[0-9a-f]{64}$/.test(r.token || '')) throw new Error('Resposta inesperada do banco.');
+    const tituloFinal = titulo.trim().replace(/\s+/g, ' ').slice(0, 80) || 'Ranking dos amigos';
+    store.set('rk:org:' + r.id, r.token);
+    const quando = new Date().toLocaleDateString('pt-BR', {day: '2-digit', month: 'short'});
+    store.set('rk:minhas', JSON.stringify([{id: r.id, titulo: tituloFinal, quando}, ...getJSON('rk:minhas', []).filter(x => x && x.id !== r.id)].slice(0, 30)));
+    S.created = {id: r.id, token: r.token, titulo: tituloFinal};
+  } catch (e) { S.err = e.message; }
+  S.busy = false; render();
+  if (S.created) window.scrollTo(0, 0);
+}
+
+async function send() {
+  const p = S.poll;
+  if (!p || !p.aberta || S.busy || S.order.length !== p.nomes.length) return;
+  let el = store.get('rk:el:' + pollId);
+  if (!el) { el = rid(); store.set('rk:el:' + pollId, el); }
+  S.busy = true; S.err = ''; render();
+  try {
+    const ranking = S.order.slice();
+    await rpc('rk_votar', {p_id: pollId, p_eleitor: el, p_ranking: ranking});
+    S.myVote = ranking; store.set('rk:voto:' + pollId, JSON.stringify(ranking)); S.changing = false;
+    window.scrollTo(0, 0);
+  } catch (e) { S.err = e.message; }
+  S.busy = false; S.sig = ''; await load(); render();
+}
+
+async function setOpen(aberta) {
+  S.busy = true; S.ownErr = ''; render();
+  try {
+    const p = await rpc('rk_definir_aberta', {p_id: pollId, p_token: S.token, p_aberta: aberta});
+    if (p) { S.poll = {...p, nomes: p.nomes.filter(x => typeof x === 'string')}; S.sig = JSON.stringify(S.poll); }
+    S.peek = false;
+  } catch (e) { S.ownErr = e.message; }
+  S.busy = false; render();
+}
+
+async function copy(btn) {
+  const input = btn.parentElement.querySelector('input');
+  try { await navigator.clipboard.writeText(input.value); }
+  catch (e) { input.select(); try { document.execCommand('copy'); } catch (e2) {} }
+  const old = btn.textContent; btn.textContent = 'Copiado!'; setTimeout(() => { btn.textContent = old; }, 1600);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled) return;
+  const a = b.dataset.a, i = +b.dataset.i, p = S.poll;
+  let focus = null;
+  if (a === 'copy') return copy(b);
+  if (a === 'add' && p) { const nm = p.nomes[i]; if (nm != null && !S.order.includes(nm)) S.order.push(nm); focus = '.chip, [data-a=send]'; }
+  else if (a === 'rm') S.order.splice(i, 1);
+  else if (a === 'up' && i > 0) { [S.order[i - 1], S.order[i]] = [S.order[i], S.order[i - 1]]; focus = `[data-a=up][data-i="${i - 1}"]:not(:disabled), [data-a=down][data-i="${i - 1}"]`; }
+  else if (a === 'down' && i < S.order.length - 1) { [S.order[i + 1], S.order[i]] = [S.order[i], S.order[i + 1]]; focus = `[data-a=down][data-i="${i + 1}"]:not(:disabled), [data-a=up][data-i="${i + 1}"]`; }
+  else if (a === 'clear') S.order = [];
+  else if (a === 'send') return send();
+  else if (a === 'change' && p) { S.changing = true; S.order = S.myVote.filter(x => p.nomes.includes(x)); }
+  else if (a === 'cancelChange') S.changing = false;
+  else if (a === 'close') return setOpen(false);
+  else if (a === 'reopen') return setOpen(true);
+  else if (a === 'peek') S.peek = !S.peek;
+  else return;
+  S.err = ''; render();
+  if (focus) app.querySelector(focus)?.focus({preventScroll: true});
+});
+document.addEventListener('submit', e => { if (e.target.id === 'fNew') { e.preventDefault(); createPoll(e.target); } });
+
+render();
+if (pollId && configured) {
+  load();
+  setInterval(() => { if (document.visibilityState === 'visible') load(); }, 8000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+}
+}
+</script>
+</body>
+</html>
