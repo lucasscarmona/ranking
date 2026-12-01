@@ -11,8 +11,8 @@
    - SUPABASE_KEY: a "Publishable key" (sb_publishable_...) ou a antiga "anon key".
    NUNCA use a secret key / service_role aqui: este arquivo é público. */
 const CONFIG = {
-  SUPABASE_URL: 'https://vdxzibbwuwuovknbovnh.supabase.com',
-  SUPABASE_KEY: 'sb_publishable_v_8MVjDKCemjyNBh3n4ZgA_OP3ZUhXU'
+  SUPABASE_URL: 'https://SEU-PROJETO.supabase.co',
+  SUPABASE_KEY: 'COLE_AQUI_A_PUBLISHABLE_KEY'
 };
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -123,7 +123,7 @@ textarea{resize:vertical;min-height:190px;line-height:1.5}
 <header class="band top">
   <div class="wrap">
     <p class="kicker"><a href="./">Ranking anônimo</a></p>
-    <h1 id="ttl">Ranking dos amigos</h1>
+    <h1 id="ttl">Ranking</h1>
     <p class="meta" id="meta">Carregando…</p>
   </div>
 </header>
@@ -320,7 +320,7 @@ function ownerView() {
 
 function render() {
   const p = S.poll;
-  let title = 'Ranking dos amigos', meta = 'Monte a lista, mande o link e veja o ranking final.';
+  let title = 'Ranking', meta = 'Monte a lista, mande o link e veja o ranking final.';
   if (!configured) {
     app.innerHTML = note('Falta configurar o banco.', 'Abra o <code>index.html</code>, troque <code>SUPABASE_URL</code> e <code>SUPABASE_KEY</code> no topo do arquivo pelos dados do seu projeto Supabase e publique de novo.');
     meta = 'Configuração pendente';
@@ -333,7 +333,7 @@ function render() {
   }
   $('#ttl').textContent = title;
   $('#meta').textContent = meta;
-  document.title = title === 'Ranking dos amigos' ? title : title + ' · Ranking';
+  document.title = title === 'Ranking' ? title : title + ' · Ranking';
   const showOwn = !!(configured && pollId && p && p.admin);
   own.hidden = !showOwn;
   if (showOwn) ownBody.innerHTML = ownerView();
@@ -358,9 +358,9 @@ async function createPoll(form) {
   if (nomes.length < 2) { S.err = 'Coloque pelo menos 2 nomes, um por linha.'; return render(); }
   S.busy = true; S.err = ''; render();
   try {
-    const r = await rpc('rk_criar', {p_titulo: titulo, p_nomes: nomes});
+    const tituloFinal = titulo.trim().replace(/\s+/g, ' ').slice(0, 80) || 'Ranking';
+    const r = await rpc('rk_criar', {p_titulo: tituloFinal, p_nomes: nomes});
     if (!r || !UUID.test(r.id || '') || !/^[0-9a-f]{64}$/.test(r.token || '')) throw new Error('Resposta inesperada do banco.');
-    const tituloFinal = titulo.trim().replace(/\s+/g, ' ').slice(0, 80) || 'Ranking dos amigos';
     store.set('rk:org:' + r.id, r.token);
     const quando = new Date().toLocaleDateString('pt-BR', {day: '2-digit', month: 'short'});
     store.set('rk:minhas', JSON.stringify([{id: r.id, titulo: tituloFinal, quando}, ...getJSON('rk:minhas', []).filter(x => x && x.id !== r.id)].slice(0, 30)));
